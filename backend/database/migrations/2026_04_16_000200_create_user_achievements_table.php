@@ -11,11 +11,17 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('purchases', function (Blueprint $table) {
+        if (Schema::hasTable('user_achievements')) {
+            return;
+        }
+
+        Schema::create('user_achievements', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->decimal('amount', 10, 2)->default(0);
+            $table->string('achievement_name');
             $table->timestamps();
+
+            $table->unique(['user_id', 'achievement_name']);
         });
     }
 
@@ -24,6 +30,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('purchases');
+        Schema::dropIfExists('user_achievements');
     }
 };

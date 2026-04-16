@@ -14,22 +14,29 @@ class DemoSeeder extends Seeder
     {
         Event::fake(); // Suppress event noise during seeding
 
-        // User 1: Beginner (no purchases)
-        User::factory()->create(['name' => 'Alice Beginner', 'email' => 'alice@example.com']);
+        $this->seedDemoUser($achievementService, 'Alice Beginner', 'alice@example.com');
+        $this->seedDemoUser($achievementService, 'Bob First Purchase', 'bob@example.com', 1);
+        $this->seedDemoUser($achievementService, 'Carol Bronze', 'carol@example.com', 5);
+        $this->seedDemoUser($achievementService, 'Dave Gold', 'dave@example.com', 50);
+    }
 
-        // User 2: First Purchase only
-        $bob = User::factory()->create(['name' => 'Bob First Purchase', 'email' => 'bob@example.com']);
-        Purchase::factory()->create(['user_id' => $bob->id]);
-        $achievementService->checkAndUnlock($bob);
+    private function seedDemoUser(
+        AchievementService $achievementService,
+        string $name,
+        string $email,
+        int $purchaseCount = 0,
+    ): void {
+        $user = User::query()->updateOrCreate(
+            ['email' => $email],
+            ['name' => $name, 'password' => 'password']
+        );
 
-        // User 3: 5 purchases = Bronze badge
-        $carol = User::factory()->create(['name' => 'Carol Bronze', 'email' => 'carol@example.com']);
-        Purchase::factory()->count(5)->create(['user_id' => $carol->id]);
-        $achievementService->checkAndUnlock($carol);
+        $user->userAchievements()->delete();
+        $user->purchases()->delete();
 
-        // User 4: 50 purchases = Gold badge
-        $dave = User::factory()->create(['name' => 'Dave Gold', 'email' => 'dave@example.com']);
-        Purchase::factory()->count(50)->create(['user_id' => $dave->id]);
-        $achievementService->checkAndUnlock($dave);
+        if ($purchaseCount > 0) {
+            Purchase::factory()->count($purchaseCount)->create(['user_id' => $user->id]);
+            $achievementService->checkAndUnlock($user->fresh());
+        }
     }
 }
