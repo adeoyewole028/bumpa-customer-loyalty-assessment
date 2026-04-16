@@ -1,0 +1,31 @@
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log
+
+# Backend runtime and dependencies
+backend/.env
+backend/.env.*
+!backend/.env.example
+backend/.phpunit.result.cache
+backend/auth.json
+backend/node_modules/
+backend/vendor/
+backend/bootstrap/cache/*.php
+backend/public/build/
+backend/public/hot
+backend/public/storage/
+backend/storage/*.key
+backend/storage/pail/
+backend/database/database.sqlite
+
+# Frontend runtime and dependencies
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/.env
+frontend/.env.*
+frontend/*.local
